@@ -1,5 +1,8 @@
 from http.server import ThreadingHTTPServer
 import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import threading
 import unittest
 from unittest.mock import patch
@@ -7,7 +10,20 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from tests.test_web_review import synthetic_run
-from web_server import Jobs, PublicDesk, handler
+from web_server import Jobs, PublicDesk, handler, load_render_secret
+
+
+class RenderConfigurationTests(unittest.TestCase):
+    def test_uploaded_dotenv_supplies_missing_gemini_key(self):
+        directory = self.enterContext(TemporaryDirectory())
+        path = Path(directory) / '.env'
+        path.write_text('GEMINI_API_KEY=synthetic-key\nSEC_USER_AGENT=Ignored contact\nWRDS_PASSWORD=ignored\n',
+                        encoding='utf-8-sig')
+        with patch.dict(os.environ, {'SEC_USER_AGENT': 'Test contact test@example.test'}, clear=True):
+            load_render_secret(path)
+            self.assertEqual(os.environ['GEMINI_API_KEY'], 'synthetic-key')
+            self.assertEqual(os.environ['SEC_USER_AGENT'], 'Test contact test@example.test')
+            self.assertNotIn('WRDS_PASSWORD', os.environ)
 
 
 class PublicWebTests(unittest.TestCase):

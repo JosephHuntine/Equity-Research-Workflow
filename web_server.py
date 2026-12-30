@@ -16,6 +16,7 @@ from integrated_desk.storage import digest
 from integrated_desk.thesis_tracking import review_options
 from integrated_desk.valuation import annual_sales_growth
 from integrated_desk.valuation_summary import parse_policy
+from integrated_desk.agents.model_api import GEMINI_KEY_NAMES
 from integrated_desk.agents.report_chat import ChatUnavailable, answer_question, validate_conversation
 
 class ReviewConflict(ValueError):
@@ -549,6 +550,17 @@ def handler(jobs,*,public_origin=None,public_desk=None):
     self.send(502,json.dumps({'error':'The assistant could not complete this request. The saved report is unchanged.'}))
  return Handler
 
+def load_render_secret(path):
+ if not path.is_file():
+  return
+ from dotenv import dotenv_values
+
+ values=dotenv_values(path,encoding='utf-8-sig',interpolate=False)
+ for name in (*GEMINI_KEY_NAMES,'SEC_USER_AGENT'):
+  if not os.environ.get(name,'').strip() and values.get(name):
+   os.environ[name]=values[name]
+
+
 def main():
  parser = argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--port', type=int)
@@ -562,6 +574,8 @@ def main():
   args.public_origin=args.public_origin or os.environ.get('DESK_PUBLIC_ORIGIN') or os.environ.get('RENDER_EXTERNAL_URL')
   if not args.public_origin:
    parser.error('--anonymous requires an HTTPS origin from --public-origin, DESK_PUBLIC_ORIGIN, or RENDER_EXTERNAL_URL')
+  if os.environ.get('RENDER')=='true':
+   load_render_secret(Path('/etc/secrets/.env'))
  if args.public_origin and not re.fullmatch(r'https://[a-z0-9.-]+(?::[0-9]+)?',args.public_origin):
   parser.error('--public-origin must be an HTTPS origin, without a path or trailing slash')
  try:
