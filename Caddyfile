@@ -1,0 +1,13 @@
+https://{$DESK_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 192KiB
+	}
+	basic_auth {
+		import /etc/caddy/hosted-users
+	}
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Desk-User {http.auth.user.id}
+		header_up -Authorization
+	}
+}

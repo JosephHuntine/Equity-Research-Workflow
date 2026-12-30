@@ -1,0 +1,39 @@
+services:
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DESK_DOMAIN: ${DESK_DOMAIN:?Set DESK_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./.env.hosted-users:/etc/caddy/hosted-users:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  desk:
+    build: .
+    init: true
+    restart: unless-stopped
+    network_mode: service:gateway
+    depends_on:
+      gateway:
+        condition: service_started
+        restart: true
+    command: ["--public-origin", "https://${DESK_DOMAIN:?Set DESK_DOMAIN in .env}"]
+    environment:
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SEC_USER_AGENT: ${SEC_USER_AGENT:-}
+      FINANCIAL_DATASETS_API_KEY: ${FINANCIAL_DATASETS_API_KEY:-}
+      WRDS_USERNAME: ${WRDS_USERNAME:-}
+      WRDS_PASSWORD: ${WRDS_PASSWORD:-}
+    volumes:
+      - research_runs:/data/runs
+
+volumes:
+  research_runs:
+  caddy_data:
+  caddy_config:

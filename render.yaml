@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: equity-research-desk
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DESK_PUBLIC_ACCESS
+        value: "1"
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: SEC_USER_AGENT
+        sync: false

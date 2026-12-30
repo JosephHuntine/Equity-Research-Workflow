@@ -1,0 +1,39 @@
+{
+  "years": 5,
+  "opening_operating_nwc": "100000000",
+  "debt": "50000000",
+  "cash": "10000000",
+  "diluted_shares": "10000000",
+  "scenarios": {
+    "bear": {
+      "revenue_growth": "0.03",
+      "operating_margin": "0.15",
+      "wacc": "0.12",
+      "terminal_growth": "0.015",
+      "cash_tax_rate": "0.25",
+      "depreciation_and_amortization_to_sales": "0.04",
+      "capex_to_sales": "0.05",
+      "operating_nwc_to_sales": "0.10"
+    },
+    "base": {
+      "revenue_growth": "0.10",
+      "operating_margin": "0.20",
+      "wacc": "0.10",
+      "terminal_growth": "0.02",
+      "cash_tax_rate": "0.25",
+      "depreciation_and_amortization_to_sales": "0.04",
+      "capex_to_sales": "0.05",
+      "operating_nwc_to_sales": "0.10"
+    },
+    "bull": {
+      "revenue_growth": "0.14",
+      "operating_margin": "0.24",
+      "wacc": "0.09",
+      "terminal_growth": "0.025",
+      "cash_tax_rate": "0.25",
+      "depreciation_and_amortization_to_sales": "0.04",
+      "capex_to_sales": "0.05",
+      "operating_nwc_to_sales": "0.10"
+    }
+  }
+}

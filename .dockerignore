@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!*.py
+!config/
+!config/*.json
+!examples/
+!examples/*.py
+!examples/*.json
+!integrated_desk/
+!integrated_desk/**/
+!integrated_desk/**/*.py
+!roles/
+!roles/*.md
+!web/
+!web/*.html
+!web/*.js
